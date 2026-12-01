@@ -208,8 +208,6 @@ export async function getAccountInfo(adAccountId: string): Promise<{
   isPrepaid: boolean;
   displayString: string | null;
   accountStatus: number;
-  thresholdAmount: number | null;  // limite de cobrança (pós-paga), do adspaymentcycle
-  thresholdError: string | null;   // erro ao ler o limite; não invalida a conta
 }> {
   const json = await metaFetch(`/${adAccountId}`, {
     fields: "balance,currency,funding_source_details,account_status",
@@ -217,23 +215,7 @@ export async function getAccountInfo(adAccountId: string): Promise<{
   const fs = json.funding_source_details ?? {};
   const display: string | null = fs.display_string ?? null;
   const isPrepaid = fs.type === 20 || /saldo|balance|dispon/i.test(display ?? "");
-
-  // Limite de cobrança da conta pós-paga (só leitura). Valor em centavos, como o balance.
-  let thresholdAmount: number | null = null;
-  let thresholdError: string | null = null;
-  if (!isPrepaid) {
-    try {
-      const ciclo = await metaFetch(`/${adAccountId}/adspaymentcycle`, { fields: "threshold_amount" });
-      const t = ciclo.data?.[0]?.threshold_amount;
-      if (t != null) thresholdAmount = Number(t) / 100;
-    } catch (e: any) {
-      thresholdError = e?.message ?? String(e);
-    }
-  }
-
   return {
-    thresholdAmount,
-    thresholdError,
     balance: Number(json.balance ?? 0) / 100,
     available: isPrepaid ? parseMoneyFromDisplay(display) : null,
     currency: json.currency ?? "BRL",

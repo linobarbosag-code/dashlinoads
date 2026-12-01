@@ -127,7 +127,6 @@ export async function GET(req: NextRequest) {
           pre_pago: info.isPrepaid,
           saldo_disponivel: info.available,
           valor_em_aberto: info.balance,
-          limite_cobranca: info.thresholdAmount,
           moeda: info.currency,
           anuncios_reprovados: reprovados.length,
           anuncios_com_problema: comProblema.length,
@@ -137,9 +136,6 @@ export async function GET(req: NextRequest) {
         { onConflict: "data,client_id" }
       );
       if (erroConta) throw new Error(`trafego_contas: ${erroConta.message}`);
-      if (info.thresholdError) {
-        avisos[`${client.name ?? client.ad_account_id} (limite)`] = `limite de cobrança: ${info.thresholdError}`;
-      }
 
       // 2) Objetivo: o cadastrado ou, em "auto", o detectado no total da janela
       let objetivo: Obj;
