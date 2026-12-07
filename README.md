@@ -23,7 +23,7 @@ O vínculo cliente ↔ dados é feito no banco: cada cliente tem um `ad_account_
 
 A Insights API da Meta tem defasagem natural de 15 min a algumas horas (a própria Meta consolida os dados). A estratégia aqui:
 
-- **Cron a cada 15 min** sincroniza insights de todas as contas ativas para a tabela `insights_cache`.
+- A rotina `/api/cron/sync`, que gravava insights na tabela `insights_cache`, está desligada: nenhuma tela lê essa tabela e ela enchia o banco. As telas buscam os dados direto na Meta.
 - O dashboard lê do cache (instantâneo) e tem botão "Atualizar agora" que força chamada direta à API.
 - Isso também protege contra rate limit (a Meta limita chamadas por conta/app).
 
@@ -54,7 +54,7 @@ npm run dev
 
 ### 4. Cron (Vercel)
 
-O arquivo `vercel.json` já agenda `/api/cron/sync` a cada 15 min. Defina `CRON_SECRET` nas variáveis de ambiente.
+O arquivo `vercel.json` agenda `/api/cron/notify` (a cada 10 min) e `/api/cron/trafego` (de hora em hora). A rota `/api/cron/sync` continua no código, mas não está agendada. Defina `CRON_SECRET` nas variáveis de ambiente.
 
 ## Estrutura
 
